@@ -38,9 +38,9 @@ jobs:
             image=$(ls trunk/images/*.trx)
             mv $image $(echo $image | sed 's/K2P/K2P-NANO/')
           fi
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.toolchain }}
+          name: firmware-${{ matrix.target }}
           path: trunk/images/*.trx
   publish:
     needs: [build]
@@ -48,7 +48,11 @@ jobs:
     if: ${{ github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v3
-      - uses: actions/download-artifact@v3
+      - uses: actions/download-artifact@v4
+        with:
+        pattern: firmware-*
+        merge-multiple: true
+        path: mipsel-linux-musl
       - name: Set Tag Name
         run: echo "TAG_ANME=$(date +%Y%m%d)" >> $GITHUB_ENV
       - uses: rickstaa/action-create-tag@v1
@@ -61,3 +65,4 @@ jobs:
           tag: ${{ env.TAG_ANME }}
           artifacts: "mipsel-linux-musl/*.trx"
           allowUpdates: true
+    
